@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Bed Book: flower farm planner</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2c6a4d"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f2f5ef;--card:#fff;--ink:#1c2b24;--mute:#5b6b62;--leaf:#2c6a4d;--leaf2:#d8e8dd;--bloom:#b8336f;--warn:#a65a00;--line:#d3ddd5;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--card:#1b2620;--ink:#e6efe8;--mute:#9fb0a5;--leaf:#6fcf9b;--leaf2:#24372c;--bloom:#f07ab0;--warn:#f0b04d;--line:#2d3d34;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121a16;--card:#1b2620;--ink:#e6efe8;--mute:#9fb0a5;--leaf:#6fcf9b;--leaf2:#24372c;--bloom:#f07ab0;--warn:#f0b04d;--line:#2d3d34;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:84px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0 0 .4em;line-height:1.15}
+h1{font-size:1.7rem}h2{font-size:1.3rem}h3{font-size:1.05rem}
+main{max-width:640px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+.mute{color:var(--mute);font-size:.9rem}
+label{display:block;font-size:.9rem;color:var(--mute);margin:10px 0 3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px;min-height:46px}
+textarea{min-height:120px;font-family:ui-monospace,monospace;font-size:.8rem}
+button{font:inherit;min-height:46px;padding:0 16px;border-radius:10px;border:1px solid var(--leaf);background:var(--leaf);color:#fff;font-weight:600;cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) button{color:#0f1a14}}
+button.alt{background:transparent;color:var(--leaf)}
+button.sm{min-height:36px;padding:0 10px;font-size:.85rem}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bed{min-height:64px;padding:6px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:.8rem;text-align:left;font-weight:500}
+.bed b{display:block;font-size:.95rem}
+.bed.cov{border-color:var(--leaf)}.bed.busy{background:var(--leaf2)}
+.tag{display:inline-block;font-size:.78rem;padding:2px 8px;border-radius:99px;background:var(--leaf2);color:var(--ink);margin:2px 4px 2px 0}
+.tag.w{background:transparent;border:1px solid var(--warn);color:var(--warn)}
+.alert{border-left:4px solid var(--warn);padding:8px 12px;margin:0 0 8px;background:var(--card);border-radius:0 8px 8px 0}
+.alert.g{border-color:var(--leaf)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:transparent;color:var(--mute);border-radius:0;min-height:56px;font-size:.78rem;font-weight:500}
+nav button.on{color:var(--leaf);font-weight:700;box-shadow:inset 0 3px 0 var(--bloom)}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+td input{padding:6px;min-height:36px}
+.scroll{overflow-x:auto}
+.big{font-family:Fraunces,Georgia,serif;font-size:1.5rem}
+.steps{display:flex;gap:6px;margin:0 0 14px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--bloom)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script>
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const $=s=>document.querySelector(s);
+const TR={"Zinnia":[18,28,0,"N"],"Sunflower (pro-cut)":[18,28,0,"N"],"Cosmos":[16,27,0,"SD"],"Gomphrena":[20,30,0,"N"],"Amaranthus":[20,30,0,"SD"],"Strawflower":[15,26,0,"N"],"Calendula":[10,20,1,"N"],"Dahlia":[15,25,0,"SD"],"Celosia":[20,30,0,"SD"],"Lisianthus":[15,25,0,"LD"],"Snapdragon":[10,20,1,"N"],"Stock":[8,18,1,"N"],"Sweet pea":[8,18,1,"N"],"Ranunculus":[7,16,1,"N"],"Anemone":[7,16,1,"N"]};
+const DEF_CROPS=[
+["Zinnia","open","seed",65,[9,10,11,12,1,2],10,12,0.04,3,14],
+["Sunflower (pro-cut)","open","seed",60,[9,10,11,12,1,2],1,25,0.08,1,14],
+["Cosmos","open","seed",70,[8,9,10,11,12],12,8,0.04,4,21],
+["Gomphrena","open","seed",90,[9,10,11,12],10,10,0.05,5,0],
+["Amaranthus","open","seed",75,[9,10,11,12],6,5,0.05,3,0],
+["Strawflower","open","seed",85,[8,9,10,11],12,8,0.05,4,0],
+["Calendula","open","seed",70,[3,4,5,6,7],8,10,0.05,5,21],
+["Dahlia","open","tuber",85,[8,9,10,11],12,3,3.5,8,0],
+["Celosia","covered","seed",80,[10,11,12,1],8,8,0.06,4,0],
+["Lisianthus","covered","plug",150,[8,9,10,11],6,16,0.9,4,0],
+["Snapdragon","covered","seed",100,[2,3,4,5],6,12,0.06,4,0],
+["Stock","covered","seed",90,[3,4,5],4,12,0.06,3,0],
+["Sweet pea","covered","seed",100,[3,4,5],14,8,0.1,8,0],
+["Ranunculus","covered","corm",110,[4,5],8,16,0.7,5,0],
+["Anemone","covered","corm",100,[4,5],7,16,0.6,5,0]
+].map(c=>({name:c[0],zone:c[1],start:c[2],days:c[3],months:c[4],stems:c[5],perM2:c[6],plant:c[7],hw:c[8],succ:c[9],price:1,waste:15,lo:(TR[c[0]]||[12,26,0,"N"])[0],hi:(TR[c[0]]||[12,26,0,"N"])[1],fr:(TR[c[0]]||[12,26,0,"N"])[2],ph:(TR[c[0]]||[12,26,0,"N"])[3]}));
+const TAGS=["Germinated","First bud","First harvest","Pests","Mildew / botrytis","Frost damage","Wilting","Nutrient deficiency","Flooded","Poor stems"];
+const CATS=["Seed","Plugs / bulbs","Fertiliser","Mulch","Irrigation parts","Packaging","Pump power","Market fees","Labour","Other"];
+let S=load(),tab="today",sel=null,step=0,msg="";
+function load(){try{const r=localStorage.getItem("bedbook");if(r){const d=JSON.parse(r);d.crops=(d.crops||DEF_CROPS).map(fixCrop);if(d.cfg&&d.cfg.covAdj==null)d.cfg.covAdj=3;return d}}catch(e){}return{setup:false,cfg:{},beds:[],crops:DEF_CROPS,plantings:[],ledger:[],obs:[],soil:[],weather:{},lastBackup:null}}
+function save(){try{localStorage.setItem("bedbook",JSON.stringify(S))}catch(e){}}
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const addD=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
+const diff=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/864e5);
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("en-AU",{day:"numeric",month:"short"});
+const $$=n=>"$"+(Math.round(n*100)/100).toLocaleString("en-AU",{minimumFractionDigits:0,maximumFractionDigits:2});
+const crop=n=>S.crops.find(c=>c.name===n);
+const area=()=>S.cfg.len*S.cfg.wid;
+function actualDays(c){const d=S.plantings.filter(p=>p.crop===c.name&&p.firstHarvest).map(p=>diff(p.sow,p.firstHarvest));return d.length?Math.round(d.reduce((a,b)=>a+b)/d.length):null}
+function daysFor(c){return actualDays(c)||c.days}
+const WETN=["Lisianthus","Ranunculus","Anemone","Snapdragon","Stock","Sweet pea"];
+let calZone="open";
+function warn(c,d,bed){const z=S.beds.find(b=>b.id===bed).zone,s=score(c,new Date(d+"T12:00:00").getMonth()+1,z);return s!=null&&s<35?". Warning: this is a poor time to sow "+c.name+" in "+z+" beds.":""}
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fixCrop(c){if(c.lo==null){const t=TR[c.name]||[12,26,0,"N"];c.lo=t[0];c.hi=t[1];c.fr=t[2];c.ph=t[3]}return c}
+function dayLen(lat,m){const N=m*30.4-15,d=23.44*Math.sin(2*Math.PI*(284+N)/365)*Math.PI/180,p=lat*Math.PI/180,x=-Math.tan(p)*Math.tan(d);return 24/Math.PI*Math.acos(Math.max(-1,Math.min(1,x)))}
+function score(c,m,z){z=z||c.zone;
+ const k=S.cfg.climate,lat=S.cfg.lat;if(!k||typeof lat!=="number")return null;
+ const cov=z==="covered",adj=cov?(S.cfg.covAdj??3):0,hx=cov?adj+2:0,n=Math.max(2,Math.round((daysFor(c)+c.hw*7)/30));let tot=0;
+ for(let i=0;i<n;i++){const mm=(m-1+i)%12,mean=(k.tmin[mm]+k.tmax[mm])/2+adj,d=mean<c.lo?c.lo-mean:mean>c.hi?mean-c.hi:0;let f=Math.max(0,1-d/8);
+  if(k.tmax[mm]+hx>c.hi+8)f*=.5;if(!cov&&WETN.includes(c.name)&&(k.rain||[])[mm]>150)f*=.8;
+  if(!c.fr&&(k.tmin[mm]+adj<=3||(!adj&&(k.frost||[]).includes(mm+1))))f*=.25;
+  tot+=i>=n-2?f*2:f}
+ let s=tot/(n+2);const dl=dayLen(lat,(m-1+Math.floor(n/2))%12+1);
+ if(c.ph==="SD"&&dl>13)s*=.85;if(c.ph==="LD"&&dl<12)s*=.85;
+ return Math.round(s*100)}
+function sowMonths(c,z){if(!S.cfg.climate)return c.months;const r=[];for(let m=1;m<=12;m++){const s=score(c,m,z);if(s!=null&&s>=60)r.push(m)}return r}
+function okMonth(c,m,z){return sowMonths(c,z).includes(m)}
+function climateCard(){
+ const k=S.cfg.climate;
+ if(!k)return'<div class="card"><h3>Your climate</h3><p class="mute">No climate profile yet. Add your address in Settings and tap Find location, and the app will rate each flower for your area.</p></div>';
+ const dl=[1,4,7,10].map(m=>MN[m-1]+" "+dayLen(S.cfg.lat,m).toFixed(1)+" h").join(", ");
+ return`<div class="card"><h3>Your climate</h3><div class="mute">${esc(k.zone)}. About ${Math.round(k.elev||0)} m elevation. Frost risk: ${k.frost&&k.frost.length?k.frost.map(x=>MN[x-1]).join(", "):"low"}. Daylight on the 1st-ish of Jan, Apr, Jul, Oct: ${dl}. No artificial lighting is assumed. These are estimates, so correct the monthly temperatures in Settings.</div></div>`}
+function calCard(){
+ if(!S.cfg.climate)return"";
+ const rows=S.crops.map(c=>`<tr><td>${esc(c.name)}</td>${MN.map((n,i)=>{const s=score(c,i+1,calZone),g=s>=75?"★":s>=60?"+":s>=35?"~":"";return`<td style="text-align:center;background:${s>=75?"var(--leaf2)":"transparent"}" title="${n}: ${s}">${g}</td>`}).join("")}</tr>`).join("");
+ return`<div class="card"><h3>When to sow in your area</h3><div class="row" style="margin-bottom:8px"><button class="${calZone==="open"?"":"alt"} sm" onclick="calZone='open';render()">Open beds</button><button class="${calZone==="covered"?"":"alt"} sm" onclick="calZone='covered';render()">Covered beds</button></div><p class="mute">★ best, + good, ~ marginal, blank poor. Based on temperature, frost and daylight at your location. Covered beds are assumed ${S.cfg.covAdj??3}°C warmer (change in Settings). Any flower can be rated in either bed type.</p><div class="scroll"><table><tr><th></th>${MN.map(n=>`<th>${n[0]}</th>`).join("")}</tr>${rows}</table></div></div>`}
+function econ(c){
+ const plants=c.perM2*area(),stems=plants*c.stems*(1-c.waste/100),
+ weeks=(daysFor(c)/7)+c.hw,
+ harvH=stems/100*(S.cfg.minPer100||20)/60,
+ revF=stems*c.price,
+ revB=stems/S.cfg.bunch*S.cfg.bunchPrice,
+ bunchH=stems/S.cfg.bunch*(S.cfg.minBunch||3)/60,
+ cost=plants*c.plant,
+ mF=revF-cost-harvH*S.cfg.rate,
+ mB=revB-cost-(harvH+bunchH)*S.cfg.rate;
+ return{plants,stems,weeks,mF,mB,best:Math.max(mF,mB),bw:Math.max(mF,mB)/weeks,ch:mB>mF?"bunches":"florist",cost}}
+function busy(bed){return S.plantings.find(p=>p.bed===bed&&p.status==="growing")}
+function render(){
+ if(!S.setup){wizard();$("#nav").innerHTML="";return}
+ $("#nav").innerHTML=[["today","Today"],["beds","Beds"],["plan","Plan"],["ledger","Ledger"],["water","Water"],["settings","Settings"]].map(t=>`<button class="${tab===t[0]?"on":""}" onclick="go('${t[0]}')">${t[1]}</button>`).join("");
+ ({today:vToday,beds:vBeds,plan:vPlan,ledger:vLedger,water:vWater,settings:vSettings})[tab]();
+ window.scrollTo(0,0);if(tab==="today")autoWeather()}
+function go(t){tab=t;sel=null;msg="";render()}
+function note(){return msg?`<div class="alert g">${msg}</div>`:""}
+
+/* ---------- wizard ---------- */
+let locMsg="";
+const esc=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const W={farm:"My flower farm",addr:"",covAdj:3,lat:"",lng:"",nBeds:16,nCov:0,len:18,wid:0.4,dep:0.3,lines:2,space:200,flow:"",flowSet:false,runs:4,mins:15,rate:30,price:1,bunch:10,bunchPrice:12,minPer100:20,minBunch:3,rain:15,frost:2};
+function wizard(){
+ const steps=["Your farm","Your beds","Watering","Money"];
+ const f=(k,l,t="number",extra="")=>`<label>${l}</label><input type="${t}" ${extra} value="${W[k]}" oninput="W['${k}']=this.type==='number'?(this.value===''?'':+this.value):this.value">`;
+ let b="";
+ if(step===0)b=`<h2>Welcome. Let us set up your farm.</h2><p class="mute">Everything here can be changed later in Settings.</p>${f("farm","Farm name","text")}<label>Property address</label><input id="addr" type="text" value="${esc(W.addr)}" oninput="W.addr=this.value" placeholder="Street, suburb, state"><button class="alt sm" style="margin-top:8px" onclick="findAddr('w')">Find location</button> <button class="alt sm" style="margin-top:8px" onclick="useGPS('w')">Use my current location</button><p class="mute" id="locout">${locMsg||(W.lat!==""?"Location saved"+(W.addr?" for "+esc(W.addr):"")+".":"Optional, but it lets the app work out your climate and which flowers suit your area.")}</p><details style="margin-top:8px"><summary class="mute">Advanced: enter coordinates instead</summary><div class="row">${f("lat","Latitude","number",'step="any"')}${f("lng","Longitude","number",'step="any"')}</div></details>`;
+ if(step===1)b=`<h2>Your raised beds</h2>${f("nBeds","How many beds?","number",'min="1" max="200"')}${f("nCov","How many are under cover?","number",'min="0"')}${f("covAdj","Roughly how much warmer are covered beds? (°C)","number",'step="any"')}${f("len","Bed length (m)","number",'step="any"')}${f("wid","Bed width (m)","number",'step="any"')}${f("dep","Soil depth (m)","number",'step="any"')}`;
+ if(step===2)b=`<h2>Watering</h2>${f("lines","Drip lines per bed","number",'min="1"')}${f("space","Emitter spacing (mm)","number")}${f("flow","Emitter flow (L/h), leave blank if unknown","number",'step="any"')}${f("runs","Runs per day","number")}${f("mins","Minutes per run","number")}${f("rain","Skip watering after rain of (mm)","number")}${f("frost","Frost alert at or below (°C)","number")}`;
+ if(step===3)b=`<h2>Money</h2>${f("price","Florist price per stem ($)","number",'step="any"')}${f("bunch","Stems per bunch","number")}${f("bunchPrice","Bunch price ($)","number",'step="any"')}${f("rate","Your labour value ($ per hour)","number")}<p class="mute">These are starting guesses. Replace them with what you really get.</p>`;
+ $("#app").innerHTML=`<h1>Bed Book</h1><div class="steps">${steps.map((s,i)=>`<i class="${i<=step?"on":""}"></i>`).join("")}</div><div class="card">${b}</div><div class="row">${step?`<button class="alt" onclick="step--;wizard()">Back</button>`:""}<button onclick="wnext()">${step===3?"Finish setup":"Next"}</button></div>`}
+function wnext(){
+ if(step===1&&(!(W.nBeds>0)||!(W.len>0)||!(W.wid>0))){alert2("Enter a bed count, length and width.");return}
+ if(step<3){step++;wizard();return}
+ S.cfg={...W,flowSet:W.flow!==""&&W.flow>0,flow:W.flow>0?W.flow:1.6};
+ S.beds=Array.from({length:W.nBeds},(_,i)=>({id:i+1,name:"Bed "+(i+1),zone:i<W.nCov?"covered":"open"}));
+ S.setup=true;save();tab="today";render()}
+function alert2(t){const e=document.createElement("div");e.className="alert";e.textContent=t;$("#app").prepend(e)}
+
+/* ---------- today ---------- */
+function vToday(){
+ const t=today(),m=new Date().getMonth()+1,a=[];
+ const w=S.weather[t]||{};fcAlerts(a);
+ if(w.min!=null&&w.min<=S.cfg.frost)a.push(`<div class="alert">Frost risk: ${w.min}°C logged. Check open beds and frost-tender crops.</div>`);
+ S.plantings.filter(p=>p.status==="growing").forEach(p=>{const d=diff(t,p.expect);if(d<=7)a.push(`<div class="alert g">${bn(p.bed)}: ${p.crop} ${d<0?"is "+(-d)+" days past":"due in "+d+" days,"} expected harvest ${fmt(p.expect)}</div>`)});
+ S.plantings.filter(p=>p.status==="harvested"&&!p.fed).forEach(p=>a.push(`<div class="alert">${bn(p.bed)} is empty: top-dress with organic fertiliser. <button class="sm" onclick="fed('${p.id}')">Done</button></div>`));
+ S.crops.filter(c=>c.succ>0&&okMonth(c,m)).forEach(c=>{const last=S.plantings.filter(p=>p.crop===c.name).map(p=>p.sow).sort().pop();if(last&&diff(last,t)>=c.succ)a.push(`<div class="alert">Sow again: ${c.name}. Last sown ${fmt(last)}.</div>`)});
+ const free=S.beds.filter(b=>!busy(b.id)).length;
+ if(!S.lastBackup||diff(S.lastBackup,t)>30)a.push(`<div class="alert">Back up your data (Settings, Backup). It lives only on this phone.</div>`);
+ const sowNow=S.crops.flatMap(c=>["open","covered"].filter(z=>(S.cfg.climate||c.zone===z)&&S.beds.some(b=>b.zone===z&&!busy(b.id))&&okMonth(c,m,z)).map(z=>({c,z,e:econ(c)}))).sort((x,y)=>y.e.bw-x.e.bw).slice(0,3);
+ $("#app").innerHTML=`<h1>${S.cfg.farm}</h1><p class="mute">${new Date().toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})}. ${free} of ${S.beds.length} beds free.</p>${note()}
+ <div class="card"><h3>Weather today (from the forecast, or enter by hand)</h3><div class="row"><div><label>Rain mm</label><input id="wr" type="number" value="${w.rain??""}"></div><div><label>Min °C</label><input id="wm" type="number" value="${w.min??""}"></div></div><button class="sm" style="margin-top:10px" onclick="wsave()">Save</button></div>
+ <h3>What needs doing</h3>${a.join("")||'<p class="mute">Nothing due. Add plantings in Beds.</p>'}
+ <h3>Best to sow this month (by profit per bed-week)</h3>${sowNow.map(x=>`<div class="card"><b>${x.c.name}</b> <span class="tag">${x.z} beds</span><div class="mute">${$$(x.e.bw)} per bed-week, ${x.e.ch} channel. Placeholder figures until you log real sales.</div></div>`).join("")}`}
+function wsave(){const t=today();const r=$("#wr").value,m=$("#wm").value;S.weather[t]={rain:r===""?null:+r,min:m===""?null:+m};save();msg="Saved.";render()}
+function fed(id){S.plantings.find(p=>p.id===id).fed=true;save();render()}
+function bn(id){const b=S.beds.find(b=>b.id===id);return b?b.name:"Bed "+id}
+
+/* ---------- beds ---------- */
+function vBeds(){
+ if(sel)return vBed();
+ $("#app").innerHTML=`<h1>Beds</h1>${note()}<p class="mute">Green outline = under cover. Shaded = growing.</p><div class="grid">${S.beds.map(b=>{const p=busy(b.id);return`<button class="bed ${b.zone==="covered"?"cov":""} ${p?"busy":""}" onclick="sel=${b.id};render()"><b>${b.id}</b>${p?p.crop:"free"}</button>`}).join("")}</div>`}
+function vBed(){
+ const b=S.beds.find(x=>x.id===sel),p=busy(b.id);
+ const hist=S.plantings.filter(x=>x.bed===b.id&&x.status!=="growing").slice(-4);
+ const obs=S.obs.filter(o=>o.bed===b.id).slice(-5).reverse();
+ const opts=S.crops.map(c=>({c,s:score(c,new Date().getMonth()+1,b.zone)})).sort((x,y)=>(y.s||0)-(x.s||0)).map(x=>`<option value="${esc(x.c.name)}">${esc(x.c.name)}${x.s!=null?" ("+(x.s>=75?"best now":x.s>=60?"good now":x.s>=35?"marginal now":"poor now")+" in "+b.zone+" beds)":""}</option>`).join("");
+ $("#app").innerHTML=`<button class="alt sm" onclick="sel=null;render()">All beds</button><h1 style="margin-top:10px">${b.name}</h1>${note()}
+ <div class="card"><label>Zone</label><select onchange="setZone(${b.id},this.value)"><option ${b.zone==="open"?"selected":""} value="open">Open</option><option ${b.zone==="covered"?"selected":""} value="covered">Covered</option></select></div>
+ ${p?`<div class="card"><h3>${p.crop}</h3><div class="mute">Sown ${fmt(p.sow)}, expected ${fmt(p.expect)}${p.firstHarvest?", first harvest "+fmt(p.firstHarvest):""}</div>
+  ${p.firstHarvest?"":`<button class="sm alt" style="margin-top:8px" onclick="firstH('${p.id}')">Log first harvest today</button>`}
+  <label>Stems harvested</label><input id="hs" type="number"><label>Stems rejected</label><input id="hr" type="number"><button style="margin-top:10px" onclick="harvest('${p.id}')">Finish bed (harvested)</button></div>`
+ :`<div class="card"><h3>Plant something</h3><label>Crop</label><select id="pc">${opts}</select><label>Sow / plant date</label><input id="pd" type="date" value="${today()}"><button style="margin-top:10px" onclick="plant(${b.id})">Add planting</button></div>`}
+ <div class="card"><h3>What I see</h3><div>${TAGS.map(t=>`<button class="sm alt" style="margin:0 6px 6px 0" onclick="obsAdd(${b.id},'${t}')">${t}</button>`).join("")}</div><label>Note (optional)</label><input id="on"><h3 style="margin-top:12px">Soil check (10 cm)</h3><div class="row">${["Dry","Moist","Wet"].map(s=>`<button class="sm alt" onclick="soil(${b.id},'${s}')">${s}</button>`).join("")}</div></div>
+ ${obs.length?`<div class="card"><h3>Recent</h3>${obs.map(o=>`<div class="mute">${fmt(o.date)} ${o.tag}${o.note?": "+o.note:""}</div>`).join("")}</div>`:""}
+ ${hist.length?`<div class="card"><h3>History</h3>${hist.map(h=>`<div class="mute">${h.crop}, ${fmt(h.sow)}${h.stems!=null?", "+h.stems+" stems":""}</div>`).join("")}</div>`:""}`}
+function setZone(id,z){S.beds.find(b=>b.id===id).zone=z;save();render()}
+function plant(bed){const c=crop($("#pc").value),d=$("#pd").value||today();S.plantings.push({id:uid(),bed,crop:c.name,sow:d,expect:addD(d,daysFor(c)),status:"growing"});save();msg="Planted. Expected harvest "+fmt(addD(d,daysFor(c)))+warn(c,d,bed);render()}
+function firstH(id){const p=S.plantings.find(x=>x.id===id);p.firstHarvest=today();save();msg="Logged. The calculator will learn from this.";render()}
+function harvest(id){const p=S.plantings.find(x=>x.id===id);p.status="harvested";p.stems=+$("#hs").value||0;p.rejected=+$("#hr").value||0;p.end=today();if(!p.firstHarvest)p.firstHarvest=today();save();sel=null;msg="Bed finished. Fertiliser reminder added to Today.";render()}
+function obsAdd(bed,tag){S.obs.push({id:uid(),date:today(),bed,tag,note:$("#on").value});save();msg="Logged: "+tag;render()}
+function soil(bed,s){S.soil.push({date:today(),bed,s});save();msg="Soil logged: "+s;render()}
+
+/* ---------- plan ---------- */
+function vPlan(){
+ const m=new Date().getMonth()+1;
+ const rows=z=>S.crops.filter(c=>S.cfg.climate?true:c.zone===z).map(c=>({c,e:econ(c),now:okMonth(c,m,z),sc:score(c,m,z)})).filter(r=>!S.cfg.climate||r.now).sort((a,b)=>b.e.bw-a.e.bw);
+ const free=z=>S.beds.filter(b=>b.zone===z&&!busy(b.id)).length;
+ const list=z=>`<h3>${z==="open"?"Open beds":"Covered beds"} (${free(z)} free), best to sow now</h3>`+(rows(z).length?"":'<p class="mute">Nothing rates well to sow right now in these beds.</p>')+rows(z).map(r=>`<div class="card"><b>${r.c.name}</b> ${r.now?'<span class="tag">sow now'+(r.sc!=null?', fit '+r.sc:'')+'</span>':'<span class="tag w">off season</span>'}${actualDays(r.c)?'<span class="tag">your data</span>':""}<div class="mute">${$$(r.e.bw)} per bed-week via ${r.e.ch}. ${Math.round(r.e.stems)} usable stems, ${r.e.weeks.toFixed(0)} weeks in bed.</div></div>`).join("");
+ $("#app").innerHTML=`<h1>Plan</h1>${note()}<div class="card"><h3>When do I sow?</h3><label>Crop</label><select id="rc">${S.crops.map(c=>`<option>${c.name}</option>`).join("")}</select><label>I want blooms by</label><input id="rd" type="date" value="${addD(today(),90)}"><button style="margin-top:10px" onclick="rev()">Work it out</button><div id="ro" style="margin-top:10px"></div></div>
+ ${climateCard()}${calCard()}<div class="card"><h3>More flowers for your area</h3><p class="mute">Flowers not on your list that suit your climate and day length over the next three months, with no artificial lighting.</p><button class="alt" onclick="suggestMore()">Suggest flowers</button><div id="sg">${sgHtml()}</div></div><p class="mute">Ranking = (stems × price − plant and labour cost) ÷ weeks the bed is occupied. All crop numbers are starter guesses. Edit them in Settings.</p>${list("open")}${list("covered")}`}
+function rev(){const c=crop($("#rc").value),d=$("#rd").value,s=addD(d,-daysFor(c)),m=new Date(s+"T12:00:00").getMonth()+1;
+ $("#ro").innerHTML=`<div class="big">Sow ${fmt(s)}</div><div class="mute">${daysFor(c)} days to first harvest${actualDays(c)?" (from your own records)":" (starter estimate)"}. ${okMonth(c,m)?"That month suits "+c.name+".":"That month is outside the usual window for "+c.name+", so check it."} ${c.succ?"Resow every "+c.succ+" days for steady supply.":""}</div>`}
+
+/* ---------- ledger ---------- */
+function vLedger(){
+ const L=S.ledger.slice().reverse(),inc=S.ledger.filter(x=>x.type==="sale").reduce((a,x)=>a+x.amount,0),exp=S.ledger.filter(x=>x.type==="cost").reduce((a,x)=>a+x.amount,0);
+ const by={};S.ledger.filter(x=>x.crop).forEach(x=>{by[x.crop]=(by[x.crop]||0)+(x.type==="sale"?x.amount:-x.amount)});
+ const bo=['<option value="">(none)</option>'].concat(S.beds.map(b=>`<option value="${b.id}">${b.name}</option>`)).join("");
+ const co=['<option value="">(none)</option>'].concat(S.crops.map(c=>`<option>${c.name}</option>`)).join("");
+ $("#app").innerHTML=`<h1>Ledger</h1>${note()}<div class="card row"><div><div class="mute">Sales</div><div class="big">${$$(inc)}</div></div><div><div class="mute">Costs</div><div class="big">${$$(exp)}</div></div><div><div class="mute">Profit</div><div class="big">${$$(inc-exp)}</div></div></div>
+ <div class="card"><h3>Add entry</h3><div class="row"><div><label>Type</label><select id="lt" onchange="lcat()"><option value="cost">Cost</option><option value="sale">Sale</option></select></div><div><label>Date</label><input id="ld" type="date" value="${today()}"></div></div>
+ <div class="row"><div><label>Amount ($)</label><input id="la" type="number" step="any"></div><div><label>GST included ($)</label><input id="lg" type="number" step="any" placeholder="optional"></div></div>
+ <label>Category</label><select id="lc"></select><div class="row"><div><label>Bed</label><select id="lb">${bo}</select></div><div><label>Crop</label><select id="lr">${co}</select></div></div>
+ <label>Channel (sales)</label><select id="lh"><option value="">(none)</option><option>florist</option><option>bunches</option></select><label>Note</label><input id="ln"><button style="margin-top:10px" onclick="ladd()">Save entry</button></div>
+ ${Object.keys(by).length?`<div class="card"><h3>Net by crop</h3>${Object.entries(by).map(([k,v])=>`<div class="row"><span>${k}</span><b style="text-align:right">${$$(v)}</b></div>`).join("")}</div>`:""}
+ <div class="card"><h3>Entries</h3>${L.slice(0,40).map(x=>`<div class="row" style="margin-bottom:6px"><span class="mute" style="flex:3">${fmt(x.date)} ${x.cat}${x.crop?", "+x.crop:""}${x.channel?", "+x.channel:""}</span><b style="text-align:right;color:${x.type==="sale"?"var(--leaf)":"var(--ink)"}">${x.type==="sale"?"+":"-"}${$$(x.amount)}</b></div>`).join("")||'<p class="mute">No entries yet.</p>'}</div>`;lcat()}
+function lcat(){const s=$("#lt").value==="sale"?["Florist sales","Market stall","Bunch sales","Other income"]:CATS;$("#lc").innerHTML=s.map(c=>`<option>${c}</option>`).join("")}
+function ladd(){const a=+$("#la").value;if(!(a>0)){msg="Enter an amount above zero.";render();return}
+ S.ledger.push({id:uid(),date:$("#ld").value||today(),type:$("#lt").value,cat:$("#lc").value,amount:a,gst:+$("#lg").value||0,bed:$("#lb").value,crop:$("#lr").value,channel:$("#lh").value,note:$("#ln").value});save();msg="Saved.";render()}
+
+/* ---------- water ---------- */
+function vWater(){
+ const c=S.cfg,em=c.lines*c.len/(c.space/1000),lpd=em*c.flow*c.runs*c.mins/60,mm=lpd/area();
+ const t=today(),r=(S.weather[t]||{}).rain||0;
+ $("#app").innerHTML=`<h1>Water</h1><div class="card"><h3>Your schedule</h3><div class="mute">${c.lines} lines × ${c.len} m, drippers every ${c.space} mm gives about ${Math.round(em)} emitters per bed. ${c.runs} runs × ${c.mins} min.</div><div class="big" style="margin-top:8px">${Math.round(lpd)} L per bed per day</div><div class="mute">That is about ${mm.toFixed(0)} mm over the bed per day.${c.flowSet?"":" <b>Emitter flow is a placeholder ("+c.flow+" L/h). Measure it in Settings for real numbers.</b>"}</div></div>
+ <div class="card"><h3>How much does a bed need?</h3><label>Target mm today</label><input id="wt" type="number" value="6" oninput="wcalc()"><div id="wo" style="margin-top:8px"></div><div class="mute" style="margin-top:6px">Open beds: today's rain entry is ${r} mm. ${r>=c.rain?"That is over your "+c.rain+" mm limit, so skip watering open beds.":"Below your "+c.rain+" mm skip limit."} Covered beds get no rain credit.</div></div>
+ <div class="card"><h3>Soil checks</h3>${S.soil.slice(-8).reverse().map(x=>`<div class="mute">${fmt(x.date)} ${bn(x.bed)}: ${x.s}</div>`).join("")||'<p class="mute">Log a finger test from a bed page. If beds are often wet, cut run time.</p>'}</div>`;wcalc()}
+function wcalc(){const c=S.cfg,em=c.lines*c.len/(c.space/1000),lph=em*c.flow,mm=+$("#wt").value||0,L=mm*area();$("#wo").innerHTML=`<b>${Math.round(L)} L</b> per bed, about <b>${Math.round(L/lph*60)} minutes</b> of run time in total. Enter that in your B-hyve app.`}
+
+/* ---------- settings ---------- */
+function vSettings(){
+ const c=S.cfg,f=(k,l,st="any")=>`<div><label>${l}</label><input type="number" step="${st}" value="${c[k]}" onchange="cset('${k}',this.value)"></div>`;
+ $("#app").innerHTML=`<h1>Settings</h1>${note()}
+ <div class="card"><h3>Farm</h3><label>Name</label><input value="${c.farm}" onchange="S.cfg.farm=this.value;save()"><div class="row">${f("len","Bed length m")}${f("wid","Bed width m")}${f("dep","Depth m")}</div><div class="row">${f("covAdj","Covered beds warmer by °C")}</div><label>Number of beds (${S.beds.length})</label><div class="row"><button class="alt" onclick="bedsN(1)">Add a bed</button><button class="alt" onclick="bedsN(-1)">Remove last</button></div><p class="mute">Removing a bed also removes its plantings.</p></div>
+ <div class="card"><h3>Location</h3><label>Property address</label><input id="addr" value="${esc(c.addr)}" placeholder="Street, suburb, state"><button class="alt sm" style="margin-top:8px" onclick="findAddr('s')">Find location</button> <button class="alt sm" style="margin-top:8px" onclick="useGPS('s')">Use my current location</button><p class="mute" id="locout">${locMsg||(c.lat?"Location saved"+(c.addr?" for "+esc(c.addr):"")+".":"No location saved yet.")}</p><details><summary class="mute">Advanced: enter coordinates instead</summary><div class="row">${f("lat","Latitude","0.0001")}${f("lng","Longitude","0.0001")}</div></details></div>
+ <div class="card"><h3>Watering</h3><div class="row">${f("lines","Lines per bed")}${f("space","Spacing mm")}</div><div class="row">${f("flow","Emitter L/h")}${f("rain","Skip rain mm")}</div><div class="row">${f("runs","Runs per day")}${f("mins","Min per run")}</div>${f("frost","Frost alert °C")}<p class="mute">To measure flow: run one line 10 minutes, collect water from 5 emitters, divide the total litres by 5, then multiply by 6 for L/h.</p></div>
+ ${c.climate?`<div class="card"><h3>Monthly temperatures</h3><p class="mute">Average daily low and high in °C. Correct these with your own readings and the ratings update.</p>${MN.map((n,i)=>`<div class="row" style="align-items:center"><span>${n}</span><input type="number" step="0.5" value="${c.climate.tmin[i]}" onchange="S.cfg.climate.tmin[${i}]=+this.value;save()"><input type="number" step="0.5" value="${c.climate.tmax[i]}" onchange="S.cfg.climate.tmax[${i}]=+this.value;save()"></div>`).join("")}</div>`:""}
+ <div class="card"><h3>Money</h3><div class="row">${f("price","Florist $/stem")}${f("bunchPrice","Bunch $")}</div><div class="row">${f("bunch","Stems/bunch")}${f("rate","Labour $/hr")}</div><div class="row">${f("minPer100","Harvest min/100 stems")}${f("minBunch","Min to make a bunch")}</div></div>
+ <div class="card"><h3>Crop list</h3><div class="scroll"><table><tr><th>Crop</th><th>Days</th><th>$/stem</th><th>Stems/plant</th></tr>${S.crops.map((k,i)=>`<tr><td>${k.name}<br><span class="mute">${k.zone}, ${k.start}</span></td><td><input type="number" value="${k.days}" onchange="kset(${i},'days',this.value)"></td><td><input type="number" step="any" value="${k.price}" onchange="kset(${i},'price',this.value)"></td><td><input type="number" value="${k.stems}" onchange="kset(${i},'stems',this.value)"></td></tr>`).join("")}</table></div></div>
+ <div class="card"><h3>Backup</h3><div class="row"><button class="alt" onclick="exp()">Show backup text</button><button class="alt" onclick="imp()">Restore from text</button></div><textarea id="bk" placeholder="Copy this text somewhere safe. To restore, paste it here and tap Restore."></textarea></div>
+ <div class="card"><h3>Start again</h3><button class="alt" onclick="redo()">Run the setup wizard again</button><p class="mute">This clears all data. Take a backup first.</p></div>`}
+const EXTRA=[["Queen Annes lace (Ammi)","open","seed",90,10,10,.05,4,8,22,1,"N"],["Cornflower","open","seed",75,10,16,.03,3,8,20,1,"N"],["Statice","open","seed",100,12,8,.05,5,12,26,0,"N"],["Rudbeckia","open","seed",90,8,8,.06,6,15,28,0,"N"],["Bells of Ireland","open","seed",100,4,12,.06,3,10,22,0,"N"],["Larkspur","open","seed",100,6,10,.05,3,8,20,1,"N"],["Nigella","open","seed",80,5,16,.03,3,8,22,1,"N"],["Scabiosa","open","seed",90,10,8,.06,5,10,24,0,"N"],["Marigold","open","seed",60,6,12,.03,4,15,28,0,"N"],["Chrysanthemum","open","cutting",120,5,12,.5,3,12,26,0,"SD"],["Salvia","open","seed",85,8,8,.08,6,14,28,0,"N"]].map(c=>({name:c[0],zone:c[1],start:c[2],days:c[3],months:[],stems:c[4],perM2:c[5],plant:c[6],hw:c[7],succ:0,price:1,waste:15,lo:c[8],hi:c[9],fr:c[10],ph:c[11]}));
+let SG=[],CH=[],fcBusy=false;
+async function jget(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+async function fetchClimate(t){
+ try{const y=new Date().getFullYear()-1;
+  const d=await jget(`https://archive-api.open-meteo.com/v1/archive?latitude=${t.lat}&longitude=${t.lng}&start_date=${y-9}-01-01&end_date=${y}-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`);
+  const D=d.daily,z=()=>Array(12).fill(0),tx=z(),tn=z(),n=z(),fr=z(),rn=z();
+  D.time.forEach((s,i)=>{const m=+s.slice(5,7)-1,a=D.temperature_2m_max[i],b=D.temperature_2m_min[i];rn[m]+=D.precipitation_sum[i]||0;if(a==null||b==null)return;tx[m]+=a;tn[m]+=b;n[m]++;if(b<=2)fr[m]++});
+  t.climate={elev:Math.round(d.elevation||0),zone:"Averages from 10 years of weather records near your location",tmin:tn.map((v,m)=>+(v/n[m]).toFixed(1)),tmax:tx.map((v,m)=>+(v/n[m]).toFixed(1)),rain:rn.map(v=>Math.round(v/10)),frost:fr.map((v,m)=>v/n[m]>0.02?m+1:0).filter(Boolean)};
+  return true}catch(e){return false}
+}
+async function geo(q){
+ let r=[];
+ try{const a=await jget("https://nominatim.openstreetmap.org/search?format=json&limit=5&q="+encodeURIComponent(q));r=a.map(x=>({name:x.display_name,lat:+x.lat,lng:+x.lon}))}catch(e){}
+ if(!r.length)for(const p of q.split(",").reverse().map(x=>x.trim()).filter(Boolean)){
+  try{const a=await jget("https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&name="+encodeURIComponent(p));r=(a.results||[]).map(x=>({name:[x.name,x.admin1,x.country].filter(Boolean).join(", "),lat:x.latitude,lng:x.longitude}))}catch(e){}
+  if(r.length)break}
+ return r}
+async function findAddr(w){
+ const a=($("#addr").value||"").trim(),out=$("#locout");
+ if(a.length<3){out.textContent="Type an address or suburb first.";return}
+ out.textContent="Looking up...";
+ const r=await geo(a);
+ if(!r.length){out.textContent="Could not find that. Try just the suburb and state, or use your current location.";return}
+ CH=r;out.innerHTML="Tap the right place:"+r.map((x,i)=>`<button class="alt sm" style="display:block;width:100%;text-align:left;margin-top:6px;height:auto;padding:8px" onclick="pickLoc('${w}',${i})">${esc(x.name)}</button>`).join("")}
+async function pickLoc(w,i){
+ const x=CH[i],t=w==="w"?W:S.cfg;$("#locout").textContent="Loading climate data...";
+ t.addr=($("#addr").value||"").trim();t.lat=Math.round(x.lat*1e4)/1e4;t.lng=Math.round(x.lng*1e4)/1e4;
+ const ok=await fetchClimate(t);
+ locMsg="Location saved: "+x.name.split(",").slice(0,2).join(",")+". "+(ok?"Climate profile loaded, see the Plan tab.":"Climate data could not be loaded. Check your signal and try again.");
+ if(w==="s")save();w==="w"?wizard():render();locMsg=""}
+function useGPS(w){
+ const out=$("#locout");
+ if(!navigator.geolocation){out.textContent="This browser cannot share a location.";return}
+ out.textContent="Getting location...";
+ navigator.geolocation.getCurrentPosition(async p=>{
+  const t=w==="w"?W:S.cfg;t.lat=Math.round(p.coords.latitude*1e4)/1e4;t.lng=Math.round(p.coords.longitude*1e4)/1e4;
+  out.textContent="Loading climate data...";const ok=await fetchClimate(t);
+  locMsg="Location saved from this phone. "+(ok?"Climate profile loaded, see the Plan tab. ":"Climate data could not be loaded. ")+"Do this while standing at the farm.";
+  if(w==="s")save();w==="w"?wizard():render();locMsg=""
+ },()=>{out.textContent="Location was blocked. Type your address and use Find location instead."},{timeout:15000});
+}
+function sgHtml(){return SG.map((x,i)=>`<div class="card"><b>${esc(x.name)}</b> <span class="tag">${x.best.z} beds</span><div class="mute">Rates ${x.best.s} if sown in ${MN[x.best.mm-1]}. About ${x.days} days to first harvest. Prices and yields are guesses.</div><button class="sm" style="margin-top:6px" onclick="addSug(${i})">Add to my crop list</button></div>`).join("")}
+function suggestMore(){
+ const k=S.cfg.climate,out=$("#sg");
+ if(!k){out.innerHTML='<p class="mute">Set your location first (Settings, Location).</p>';return}
+ const have=S.crops.map(c=>c.name),m0=new Date().getMonth()+1;
+ SG=EXTRA.filter(x=>!have.includes(x.name)).map(x=>{let b={s:0};for(const z of["open","covered"])for(let o=0;o<3;o++){const mm=(m0-1+o)%12+1,s=score({...x,zone:z},mm,z);if(s!=null&&s>b.s)b={s,z,mm}}return{...x,best:b}}).filter(x=>x.best.s>=60).sort((a,b)=>b.best.s-a.best.s).slice(0,6);
+ out.innerHTML=sgHtml()||'<p class="mute">Nothing new rates well for the next three months. Check again next month.</p>'}
+function addSug(i){const x=SG.splice(i,1)[0];if(!x)return;const z=x.best.z;delete x.best;x.zone=z;S.crops.push(x);save();msg="Added "+x.name+". Check its numbers in Settings.";render()}
+function fcAlerts(a){const f=S.fc;if(!f)return;const t=today();
+ const fr=f.days.filter(d=>d.date>=t&&d.min!=null&&d.min<=S.cfg.frost);
+ if(fr.length)a.push(`<div class="alert">Frost forecast: ${fr.map(d=>fmt(d.date)+" "+d.min+"\u00b0C").join(", ")}. Protect open beds and tender crops.</div>`);
+ const hot=f.days.filter(d=>d.date>=t&&d.max>=35);
+ if(hot.length)a.push(`<div class="alert">Heat forecast: ${hot.map(d=>fmt(d.date)+" "+d.max+"\u00b0C").join(", ")}. Check ventilation in covered beds.</div>`);
+ const r=f.days.find(d=>d.date===t);
+ if(r&&r.rain>=S.cfg.rain)a.push(`<div class="alert g">${r.rain} mm of rain forecast today. You can skip watering open beds.</div>`);
+ a.push(`<p class="mute">Forecast updated ${new Date(f.t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"})}.</p>`)}
+async function autoWeather(){
+ const c=S.cfg;if(typeof c.lat!=="number"||fcBusy||!navigator.onLine)return;
+ if(S.fc&&Date.now()-S.fc.t<3*36e5)return;
+ fcBusy=true;
+ try{const d=await jget(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lng}&daily=temperature_2m_min,temperature_2m_max,precipitation_sum&past_days=1&forecast_days=5&timezone=auto`);
+  const D=d.daily,days=D.time.map((s,i)=>({date:s,min:D.temperature_2m_min[i],max:D.temperature_2m_max[i],rain:D.precipitation_sum[i]}));
+  S.fc={t:Date.now(),days};
+  days.filter(x=>x.date<=today()).forEach(x=>{const o=S.weather[x.date];if(!o||o.auto)S.weather[x.date]={rain:x.rain,min:x.min,auto:true}});
+  save();fcBusy=false;if(tab==="today")render()
+ }catch(e){fcBusy=false;if(S.fc)S.fc.t=Date.now()-2.5*36e5}
+}
+function cset(k,v){S.cfg[k]=+v;if(k==="flow")S.cfg.flowSet=+v>0;save()}
+function kset(i,k,v){S.crops[i][k]=+v;save()}
+function bedsN(n){if(n>0){const i=S.beds.length+1;S.beds.push({id:i,name:"Bed "+i,zone:"open"})}else if(S.beds.length>1){const b=S.beds.pop();S.plantings=S.plantings.filter(p=>p.bed!==b.id)}save();render()}
+function exp(){S.lastBackup=today();save();$("#bk").value=JSON.stringify(S);$("#bk").select();try{navigator.clipboard.writeText($("#bk").value)}catch(e){}}
+function imp(){try{const d=JSON.parse($("#bk").value);if(!d.cfg||!d.beds)throw 0;S=d;save();msg="Restored.";render()}catch(e){msg="That text is not a valid backup.";render()}}
+function redo(){S={setup:false,cfg:{},beds:[],crops:DEF_CROPS,plantings:[],ledger:[],obs:[],soil:[],weather:{},lastBackup:null};save();step=0;render()}
+render();
+</script>
+</body>
+</html>
